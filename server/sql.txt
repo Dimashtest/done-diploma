@@ -1,0 +1,319 @@
+-- 1. Создаем таблицу
+CREATE TABLE IF NOT EXISTS subscriptions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    price DECIMAL(10, 0) NOT NULL,      -- Цена (например, 22499)
+    old_price DECIMAL(10, 0),           -- Старая цена (для зачеркивания)
+    monthly_price DECIMAL(10, 0),       -- Цена в пересчете на месяц
+    is_popular BOOLEAN DEFAULT FALSE,   -- Флаг популярности
+    image_url VARCHAR(255),             -- Путь к картинке
+    period_months INT                   -- Срок действия в месяцах
+);
+
+-- 2. Заполняем данными (убедитесь, что картинки 90.jpg, 180.jpg, 365.jpg лежат в папке public/)
+INSERT INTO subscriptions (title, price, old_price, monthly_price, is_popular, image_url, period_months) VALUES 
+('3 месяца', 48330, 144990, 16110, 0, '/90.jpg', 3),
+('6 месяцев', 32498, 194990, 5416, 0, '/180.jpg', 6),
+('12 месяцев', 22499, 269990, 1875, 1, '/365.jpg', 12);
+
+-- 3. ALTER TABLE users 
+ADD COLUMN full_name VARCHAR(255),
+ADD COLUMN phone VARCHAR(50),
+ADD COLUMN subscription_plan_id INT DEFAULT NULL, -- ID тарифа из таблицы subscriptions
+ADD COLUMN subscription_expires_at DATE DEFAULT NULL; -- Дата окончания
+
+-- 4.
+ALTER TABLE users ADD COLUMN avatar_url VARCHAR(255) DEFAULT NULL;
+
+
+-- 1. Таблица залов
+CREATE TABLE IF NOT EXISTS gyms (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    type VARCHAR(100),
+    rating DECIMAL(2, 1),
+    lat DECIMAL(10, 6),
+    lng DECIMAL(10, 6),
+    image_url VARCHAR(255),
+    details JSON -- Здесь будет описание, дисциплины и расписание
+);
+
+-- 2. Таблица записей (кто, куда, когда записался)
+CREATE TABLE IF NOT EXISTS bookings (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    gym_id INT NOT NULL,
+    booking_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (gym_id) REFERENCES gyms(id)
+);
+
+-- 3. Заполняем данными (Ваши примеры)
+INSERT INTO gyms (name, type, rating, lat, lng, image_url, details) VALUES 
+(
+    'Бойцовский клуб SMET', 
+    'Школа единоборств', 
+    4.8, 
+    43.2505, 
+    76.942, 
+    '/uploads/gym1.jpg', -- Замените на реальные пути или оставьте заглушки
+    '{"description": "Школа тайского бокса SMET...", "disciplines": ["Единоборства", "Муай-тай", "Тхэквондо"], "schedule": [{"day": "Пн", "time": "19:00"}, {"day": "Ср", "time": "20:00"}]}'
+),
+(
+    'Танцевальная студия "Ritmo"', 
+    'Фитнес-центр', 
+    5.0, 
+    43.235, 
+    76.955, 
+    '/uploads/gym2.jpg',
+    '{"description": "Современная студия танцев...", "disciplines": ["Танцы", "Зумба", "Йога"], "schedule": [{"day": "Вт", "time": "10:00"}, {"day": "Чт", "time": "18:30"}]}'
+),
+(
+    'Skala Climbing gym', 
+    'Спортивный клуб', 
+    4.9, 
+    43.205, 
+    76.900, 
+    '/uploads/gym3.jpg',
+    '{"description": "Самый большой скалодром...", "disciplines": ["Скалолазание"], "schedule": [{"day": "Сб", "time": "14:00"}]}'
+),
+(
+    'Йога Сау Омкартха', 
+    'Студия йоги', 
+    4.5, 
+    43.27, 
+    76.91, 
+    '/uploads/gym4.jpg',
+    '{"description": "Аутентичная йога-студия...", "disciplines": ["Йога", "Медитация"], "schedule": [{"day": "Вс", "time": "10:00"}]}'
+);
+
+ALTER TABLE bookings 
+ADD COLUMN selected_day VARCHAR(50),
+ADD COLUMN selected_time VARCHAR(50);
+
+INSERT INTO gyms (name, type, rating, lat, lng, image_url, details) VALUES 
+-- 1. Кроссфит
+(
+    'CrossFit Brute Force', 
+    'Кроссфит-зал', 
+    4.9, 
+    43.203500, 
+    76.892000, 
+    '/uploads/gym5.jpg', 
+    '{"description": "Хардкорный зал для функционального тренинга. Группы для новичков и профи.", "disciplines": ["CrossFit", "Тяжелая атлетика", "Гиревой спорт"], "schedule": [{"day": "Пн", "time": "07:00"}, {"day": "Пн", "time": "19:00"}, {"day": "Ср", "time": "19:00"}]}'
+),
+-- 2. Бассейн
+(
+    'Aquastars', 
+    'Бассейн', 
+    4.7, 
+    43.218000, 
+    76.928000, 
+    '/uploads/gym6.jpg', 
+    '{"description": "Олимпийский бассейн 50 метров. Обучение плаванию взрослых и детей.", "disciplines": ["Плавание", "Аквааэробика"], "schedule": [{"day": "Вт", "time": "08:00"}, {"day": "Чт", "time": "18:00"}]}'
+),
+-- 3. Премиум фитнес
+(
+    'Invictus Fitness Premium', 
+    'Фитнес-клуб', 
+    5.0, 
+    43.233000, 
+    76.958000, 
+    '/uploads/gym7.jpg', 
+    '{"description": "Премиальный клуб с новейшим оборудованием Technogym и спа-зоной.", "disciplines": ["Тренажерный зал", "Сайкл", "Пилатес"], "schedule": [{"day": "Пн", "time": "10:00"}, {"day": "Ср", "time": "10:00"}, {"day": "Пт", "time": "10:00"}]}'
+),
+-- 4. Растяжка
+(
+    'Top Stretching', 
+    'Студия растяжки', 
+    4.8, 
+    43.242000, 
+    76.915000, 
+    '/uploads/gym8.jpg', 
+    '{"description": "Студия шпагата и аэростретчинга. Женская территория красоты.", "disciplines": ["Стретчинг", "Аэро-йога", "Здоровая спина"], "schedule": [{"day": "Вт", "time": "19:00"}, {"day": "Чт", "time": "19:00"}]}'
+),
+-- 5. Теннис
+(
+    'Gorky Tennis Park', 
+    'Теннисный корт', 
+    4.9, 
+    43.261000, 
+    76.963000, 
+    '/uploads/gym9.jpg', 
+    '{"description": "Открытые и закрытые корты в центре парка. Групповые и индивидуальные занятия.", "disciplines": ["Большой теннис", "Падел"], "schedule": [{"day": "Сб", "time": "10:00"}, {"day": "Вс", "time": "11:00"}]}'
+),
+-- 6. Бокс
+(
+    'TMT Boxing Club', 
+    'Боксерский клуб', 
+    4.6, 
+    43.240000, 
+    76.865000, 
+    '/uploads/gym10.jpg', 
+    '{"description": "Классическая школа бокса. Постановка удара и спарринги.", "disciplines": ["Бокс", "ОФП"], "schedule": [{"day": "Пн", "time": "20:00"}, {"day": "Ср", "time": "20:00"}, {"day": "Пт", "time": "20:00"}]}'
+),
+-- 7. Танцы
+(
+    'Urban Dance Studio', 
+    'Танцевальная школа', 
+    4.8, 
+    43.262000, 
+    76.945000, 
+    '/uploads/gym11.jpg', 
+    '{"description": "Центр уличных танцев. Топовые хореографы города.", "disciplines": ["Hip-Hop", "K-Pop", "High Heels"], "schedule": [{"day": "Вт", "time": "17:00"}, {"day": "Чт", "time": "17:00"}]}'
+),
+-- 8. Пилатес
+(
+    'Velvet Pilates', 
+    'Студия пилатеса', 
+    5.0, 
+    43.208000, 
+    76.935000, 
+    '/uploads/gym12.jpg', 
+    '{"description": "Занятия на реформерах. Глубокая проработка мышц кора.", "disciplines": ["Реформер", "Пилатес мат"], "schedule": [{"day": "Ср", "time": "09:00"}, {"day": "Пт", "time": "09:00"}]}'
+),
+-- 9. Батуты
+(
+    'Batut Park Gravity', 
+    'Батутный центр', 
+    4.7, 
+    43.215000, 
+    76.885000, 
+    '/uploads/gym13.jpg', 
+    '{"description": "Огромная арена батутов для взрослых и детей. Акробатика.", "disciplines": ["Батуты", "Акробатика"], "schedule": [{"day": "Сб", "time": "12:00"}, {"day": "Вс", "time": "12:00"}]}'
+),
+-- 10. ММА
+(
+    'Erkin Kush MMA', 
+    'Бойцовский клуб', 
+    4.9, 
+    43.275000, 
+    76.820000, 
+    '/uploads/gym14.jpg', 
+    '{"description": "Профессиональная подготовка бойцов смешанных единоборств.", "disciplines": ["MMA", "Грэпплинг", "Вольная борьба"], "schedule": [{"day": "Вт", "time": "20:30"}, {"day": "Чт", "time": "20:30"}]}'
+),
+-- 11. Сайкл
+(
+    'Cycle Studio Ride', 
+    'Велостудия', 
+    4.8, 
+    43.219000, 
+    76.929000, 
+    '/uploads/gym15.jpg', 
+    '{"description": "Интенсивные кардио-тренировки на велотренажерах под клубную музыку.", "disciplines": ["Сайкл", "RPM"], "schedule": [{"day": "Пн", "time": "07:30"}, {"day": "Ср", "time": "19:30"}]}'
+),
+-- 12. Футбол
+(
+    'Football Academy Kairat', 
+    'Футбольное поле', 
+    4.9, 
+    43.222000, 
+    76.918000, 
+    '/uploads/gym16.jpg', 
+    '{"description": "Аренда полей и тренировки с тренером для любительских команд.", "disciplines": ["Футбол"], "schedule": [{"day": "Чт", "time": "21:00"}]}'
+),
+-- 13. Пауэрлифтинг
+(
+    'Iron Man Gym', 
+    'Качалка', 
+    4.5, 
+    43.245000, 
+    76.875000, 
+    '/uploads/gym17.jpg', 
+    '{"description": "Старая добрая качалка. Много железа, мало гламура.", "disciplines": ["Пауэрлифтинг", "Бодибилдинг"], "schedule": [{"day": "Пн", "time": "18:00"}, {"day": "Ср", "time": "18:00"}, {"day": "Пт", "time": "18:00"}]}'
+),
+-- 14. Йога
+(
+    'Zen Yoga House', 
+    'Студия йоги', 
+    4.7, 
+    43.255000, 
+    76.935000, 
+    '/uploads/gym18.jpg', 
+    '{"description": "Уютная студия в центре города. Медитации и чайные церемонии.", "disciplines": ["Хатха-йога", "Кундалини", "Медитация"], "schedule": [{"day": "Вт", "time": "07:00"}, {"day": "Чт", "time": "07:00"}]}'
+),
+-- 15. Гимнастика для детей
+(
+    'Sportik Kids', 
+    'Детский клуб', 
+    4.8, 
+    43.195000, 
+    76.888000, 
+    '/uploads/gym19.jpg', 
+    '{"description": "Развивающая гимнастика для детей от 3 лет.", "disciplines": ["Детская гимнастика", "ОФП для детей"], "schedule": [{"day": "Сб", "time": "10:00"}, {"day": "Сб", "time": "12:00"}]}'
+),
+-- 16. Спа и Велнес
+(
+    'Royal Wellness Club', 
+    'Велнес-клуб', 
+    5.0, 
+    43.230000, 
+    76.946000, 
+    '/uploads/gym20.jpg', 
+    '{"description": "Элитный клуб для тех, кто ценит комфорт. Бассейн с морской водой.", "disciplines": ["Йога", "Аквааэробика", "Тренажерный зал"], "schedule": [{"day": "Пн", "time": "11:00"}, {"day": "Пт", "time": "19:00"}]}'
+);
+
+ALTER TABLE users 
+ADD COLUMN reset_token VARCHAR(255) DEFAULT NULL,
+ADD COLUMN reset_token_expires DATETIME DEFAULT NULL;
+
+
+-- 1. Добавляем колонку роли к пользователям (если еще нет)
+ALTER TABLE users ADD COLUMN role ENUM('user', 'admin') DEFAULT 'user';
+
+-- 2. Создаем таблицу для заявок на партнерство
+CREATE TABLE IF NOT EXISTS partnership_requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    phone VARCHAR(50) NOT NULL,
+    status ENUM('new', 'processed') DEFAULT 'new',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 3. ВАЖНО: Сделайте себя админом!
+-- Узнайте свой ID (обычно 1) и выполните:
+UPDATE users SET role = 'admin' WHERE id = 1;
+
+
+-- 1. Таблица постов
+CREATE TABLE IF NOT EXISTS posts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    gym_id INT DEFAULT NULL, -- Опциональная привязка к залу
+    content TEXT,
+    image_url VARCHAR(255),
+    views INT DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (gym_id) REFERENCES gyms(id) ON DELETE SET NULL
+);
+
+-- 2. Таблица лайков (чтобы один юзер не лайкал дважды)
+CREATE TABLE IF NOT EXISTS post_likes (
+    user_id INT NOT NULL,
+    post_id INT NOT NULL,
+    PRIMARY KEY (user_id, post_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+);
+
+-- 3. Таблица комментариев
+CREATE TABLE IF NOT EXISTS post_comments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    post_id INT NOT NULL,
+    user_id INT NOT NULL,
+    content TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS comment_likes (
+    user_id INT NOT NULL,
+    comment_id INT NOT NULL,
+    PRIMARY KEY (user_id, comment_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (comment_id) REFERENCES post_comments(id) ON DELETE CASCADE
+);
+
+ALTER TABLE post_comments ADD COLUMN parent_id INT DEFAULT NULL;
+ALTER TABLE post_comments ADD FOREIGN KEY (parent_id) REFERENCES post_comments(id) ON DELETE CASCADE;
